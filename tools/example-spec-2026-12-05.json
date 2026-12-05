@@ -1,0 +1,560 @@
+{
+ "cards": [
+  {
+   "id": "DEC06I",
+   "kind": "Tracking tip",
+   "pill": "Consent Mode v2 · GDPR",
+   "title": "Basic or Advanced? Do you know which one you run?",
+   "blocks": [
+    [
+     "Basic",
+     "Google tags wait until the visitor clicks Accept. Nothing is sent before that.",
+     false
+    ],
+    [
+     "Advanced",
+     "Tags load with consent set to denied and send cookieless pings, so Google can model lost conversions.",
+     false
+    ],
+    [
+     "The 2 minute check",
+     "Open Tag Assistant, load your site, and see what fires before you touch the banner.",
+     true
+    ]
+   ],
+   "chips": [
+    "Consent Mode v2",
+    "GTM",
+    "Tag Assistant"
+   ]
+  },
+  {
+   "id": "DEC07I",
+   "kind": "Tracking tip",
+   "pill": "Google Ads · Enhanced Conversions",
+   "title": "Enhanced Conversions, in plain English",
+   "blocks": [
+    [
+     "What it does",
+     "The email or phone is hashed in the browser and sent with the conversion, so Google finds sales cookies missed.",
+     false
+    ],
+    [
+     "What it needs",
+     "The email or phone on the page where the conversion fires, plus consent where the law needs it.",
+     false
+    ],
+    [
+     "The usual problem",
+     "By the thank you page, the email is gone. Turned on is not the same as working.",
+     true
+    ]
+   ],
+   "chips": [
+    "Google Ads",
+    "GTM",
+    "Enhanced Conversions"
+   ]
+  },
+  {
+   "id": "DEC08I",
+   "kind": "Tracking tip",
+   "pill": "Meta Pixel · Conversions API",
+   "title": "One sale. Counted twice?",
+   "blocks": [
+    [
+     "The setup",
+     "The Meta Pixel and the Conversions API both send the same purchase.",
+     false
+    ],
+    [
+     "What goes wrong",
+     "Without the same event ID on both, Meta counts it twice and ROAS looks better than it is.",
+     false
+    ],
+    [
+     "The quick check",
+     "Events Manager, Purchase event, deduplication status for browser and server.",
+     true
+    ]
+   ],
+   "chips": [
+    "Meta Pixel",
+    "Conversions API",
+    "Event ID"
+   ]
+  },
+  {
+   "id": "DEC09I",
+   "kind": "Tracking tip",
+   "pill": "Microsoft Ads · UET tag",
+   "title": "Microsoft Ads shows clicks. Zero conversions?",
+   "blocks": [
+    [
+     "Check 1",
+     "Is the UET tag firing on every page, not just the homepage?",
+     false
+    ],
+    [
+     "Check 2",
+     "Is each conversion goal actually linked to that UET tag?",
+     false
+    ],
+    [
+     "Check 3",
+     "Does a test conversion show up in the UET tag diagnostics?",
+     true
+    ]
+   ],
+   "chips": [
+    "Microsoft Ads",
+    "UET tag",
+    "GTM"
+   ]
+  }
+ ],
+ "videos": [
+  {
+   "id": "DEC05V",
+   "hook_tag": "Tracking tip",
+   "step_word": "Step",
+   "hook": [
+    "Before you blame your ads, run this ten minute test.",
+    {
+     "type": "compare",
+     "left": [
+      "Blame the ads",
+      "bad"
+     ],
+     "right": [
+      "Test the tracking",
+      "good"
+     ],
+     "after_phrase": "run this",
+     "join": "First"
+    }
+   ],
+   "problem": [
+    "Most owners judge their ads on numbers they have never tested. If a sale is counted twice, or not at all, every decision after that is built on the wrong number.",
+    {
+     "type": "xlist",
+     "title": "What usually goes wrong",
+     "items": [
+      "Counted twice",
+      "Missing in one tool",
+      "The wrong value"
+     ]
+    }
+   ],
+   "intro": "I'm Sahid. Here's the test, in three steps.",
+   "steps": [
+    [
+     "Step one. Open your site in a private window, so nothing from your last visit gets in the way.",
+     {
+      "tag": "Private",
+      "title": "Use a private window",
+      "type": "card",
+      "card_title": "Private window",
+      "lines": [
+       "No old cookies",
+       "Like a brand new visitor"
+      ],
+      "buttons": []
+     }
+    ],
+    [
+     "Step two. Submit your own form, or place a small test order.",
+     {
+      "tag": "Test",
+      "title": "Make one real conversion",
+      "type": "flow",
+      "nodes": [
+       "Your site",
+       "Form or order",
+       "Thank you page"
+      ]
+     }
+    ],
+    [
+     "Step three. The next day, check Google Ads, GA4 and Meta. You want it once, in every tool, with the right value.",
+     {
+      "tag": "Check",
+      "title": "Once, in every tool",
+      "type": "table",
+      "head": [
+       "Tool",
+       "Result"
+      ],
+      "rows": [
+       [
+        "Google Ads",
+        "1 conversion"
+       ],
+       [
+        "GA4",
+        "1 conversion"
+       ],
+       [
+        "Meta",
+        "1 conversion"
+       ]
+      ],
+      "good": "1 conversion"
+     }
+    ]
+   ],
+   "lesson": [
+    "It's the cheapest audit there is. Most businesses never do it.",
+    "cheapest"
+   ],
+   "cta": "When did you last test your own checkout or form? Tell me in the comments. I'm Sahid. Follow for more tracking fixes.",
+   "cta_big": "When did you last test your checkout?"
+  },
+  {
+   "id": "DEC06V",
+   "hook_tag": "Tracking tip",
+   "step_word": "Tool",
+   "hook": [
+    "GA4 says eighty sales. Google Ads says one hundred and twelve. Shopify says ninety five. Which one is right?",
+    {
+     "type": "chips",
+     "items": [
+      "GA4 · 80",
+      "Google Ads · 112",
+      "Shopify · 95"
+     ],
+     "label": "Example data"
+    }
+   ],
+   "problem": [
+    "All three can be right, because they count different things. The mistake is expecting them to match.",
+    {
+     "type": "xlist",
+     "title": "The common mistake",
+     "items": [
+      "Expecting one number",
+      "Picking the biggest",
+      "Blaming the ads"
+     ]
+    }
+   ],
+   "intro": "I'm Sahid. Here's what each one is for.",
+   "steps": [
+    [
+     "Shopify counts orders. Use it for revenue.",
+     {
+      "tag": "Shopify",
+      "title": "Orders and revenue",
+      "type": "list",
+      "items": [
+       "Real orders",
+       "Real revenue"
+      ]
+     }
+    ],
+    [
+     "Google Ads counts conversions it can link to an ad click, on the click date. Use it for bidding.",
+     {
+      "tag": "Google Ads",
+      "title": "Linked to an ad click",
+      "type": "flow",
+      "nodes": [
+       "Ad click",
+       "Purchase",
+       "Counted on click date"
+      ]
+     }
+    ],
+    [
+     "GA4 shares credit across channels, on the day of the sale. Use it for the full customer journey.",
+     {
+      "tag": "GA4",
+      "title": "The full journey",
+      "type": "chips",
+      "items": [
+       "Organic",
+       "Paid",
+       "Email",
+       "Direct"
+      ],
+      "label": "Credit shared across channels"
+     }
+    ]
+   ],
+   "lesson": [
+    "The gap isn't the problem. A gap that suddenly changes is. That usually means something broke.",
+    "suddenly changes"
+   ],
+   "cta": "Which number does your team check first on Monday morning? Tell me in the comments. I'm Sahid. Follow for more tracking fixes.",
+   "cta_big": "Which number do you check first?"
+  },
+  {
+   "id": "DEC07V",
+   "hook_tag": "Tracking tip",
+   "step_word": "Check",
+   "hook": [
+    "Server side tracking makes good data better. It doesn't make bad data good.",
+    {
+     "type": "compare",
+     "left": [
+      "Bad data",
+      "bad"
+     ],
+     "right": [
+      "Good data",
+      "good"
+     ],
+     "after_phrase": "It doesn't",
+     "join": "Not a fix"
+    }
+   ],
+   "problem": [
+    "A lot of businesses pay for Stape or a server container, hoping it fixes their numbers. But if the browser side is broken, the server just sends the same mistakes.",
+    {
+     "type": "xlist",
+     "title": "Server side won't fix",
+     "items": [
+      "Duplicate purchases",
+      "Wrong values",
+      "Tags firing before consent"
+     ]
+    }
+   ],
+   "intro": "I'm Sahid. Check these three things first.",
+   "steps": [
+    [
+     "One. Does every purchase or lead fire once, with the right value?",
+     {
+      "tag": "Once",
+      "title": "Fires once, right value",
+      "type": "table",
+      "head": [
+       "Event",
+       "Fires"
+      ],
+      "rows": [
+       [
+        "purchase",
+        "Once"
+       ],
+       [
+        "generate_lead",
+        "Once"
+       ]
+      ],
+      "good": "Once"
+     }
+    ],
+    [
+     "Two. Does your cookie banner control every tag?",
+     {
+      "tag": "Consent",
+      "title": "The banner controls every tag",
+      "type": "card",
+      "card_title": "We use cookies",
+      "lines": [
+       "Every tag waits for this"
+      ],
+      "buttons": [
+       "Accept",
+       "Reject"
+      ]
+     }
+    ],
+    [
+     "Three. Do you spend enough on ads for the extra accuracy to pay back?",
+     {
+      "tag": "Spend",
+      "title": "Will it pay back?",
+      "type": "flow",
+      "nodes": [
+       "Ad spend",
+       "Better data",
+       "Better results"
+      ]
+     }
+    ]
+   ],
+   "lesson": [
+    "Fix the basics first. Then server side really helps.",
+    "basics first"
+   ],
+   "cta": "Did you move to server side because you needed it, or because everyone said so? Tell me in the comments. I'm Sahid. Follow for more tracking fixes.",
+   "cta_big": "Needed it, or everyone said so?"
+  },
+  {
+   "id": "DEC08V",
+   "hook_tag": "Tracking tip",
+   "step_word": "Step",
+   "hook": [
+    "Agency owners. A client asks why Google Ads and GA4 don't match. Who answers?",
+    {
+     "type": "compare",
+     "left": [
+      "Google Ads",
+      "neutral"
+     ],
+     "right": [
+      "GA4",
+      "neutral"
+     ],
+     "after_phrase": "don't match",
+     "join": "Don't match"
+    }
+   ],
+   "problem": [
+    "In many agencies, the honest answer is whoever has time. Tracking sits between the ads team and the web team, so nobody really owns it.",
+    {
+     "type": "chips",
+     "items": [
+      "Ads team",
+      "Web team",
+      "Nobody owns tracking"
+     ],
+     "label": "The gap"
+    }
+   ],
+   "intro": "I'm Sahid. Here's how a white label tracking partner fills that gap.",
+   "steps": [
+    [
+     "Step one. An audit before you onboard a new client.",
+     {
+      "tag": "Audit",
+      "title": "Audit before onboarding",
+      "type": "list",
+      "items": [
+       "Tags fire once",
+       "Consent works",
+       "Conversions match"
+      ]
+     }
+    ],
+    [
+     "Step two. Fixes in Tag Manager, GA4, Meta and Google Ads, under your agency's name.",
+     {
+      "tag": "Fix",
+      "title": "Fixed under your name",
+      "type": "flow",
+      "nodes": [
+       "Tag Manager",
+       "GA4 and Meta",
+       "Google Ads"
+      ]
+     }
+    ],
+    [
+     "Step three. A short handover note your team can understand.",
+     {
+      "tag": "Handover",
+      "title": "A clear handover note",
+      "type": "card",
+      "card_title": "Handover note",
+      "lines": [
+       "What changed",
+       "How to test it",
+       "What to watch"
+      ],
+      "buttons": []
+     }
+    ]
+   ],
+   "lesson": [
+    "Your client sees one agency. You get clean data to report on.",
+    "clean data"
+   ],
+   "cta": "Who owns tracking in your agency today? Tell me in the comments. I'm Sahid. Follow for more tracking fixes.",
+   "cta_big": "Who owns tracking in your agency?"
+  },
+  {
+   "id": "DEC09V",
+   "hook_tag": "A real project",
+   "step_word": "Step",
+   "hook": [
+    "The customer paid. Google Ads saw the sale. But it said the sale came from nowhere.",
+    {
+     "type": "compare",
+     "left": [
+      "Ad click",
+      "neutral"
+     ],
+     "right": [
+      "Sale: direct",
+      "bad"
+     ],
+     "after_phrase": "came from nowhere",
+     "join": "Source lost"
+    }
+   ],
+   "problem": [
+    "A beauty and wellness business in the UAE sends customers to a payment gateway on another domain, then back to a thank you page. Crossing domains reset the session, so the ad click was lost.",
+    {
+     "type": "chips",
+     "items": [
+      "Main site",
+      "Payment gateway",
+      "Thank you page"
+     ],
+     "label": "Two domains"
+    }
+   ],
+   "intro": "I'm Sahid. Here's how we fixed it, in three steps.",
+   "steps": [
+    [
+     "Step one. Cross domain linking in GA4, between the main site and the payment gateway.",
+     {
+      "tag": "Link",
+      "title": "Link both domains",
+      "type": "flow",
+      "nodes": [
+       "Main site",
+       "Payment gateway",
+       "Back to main site"
+      ]
+     }
+    ],
+    [
+     "Step two. Keep the Google click ID through the redirect.",
+     {
+      "tag": "Click ID",
+      "title": "Keep the click ID",
+      "type": "flow",
+      "nodes": [
+       "Ad click",
+       "gclid=Cj0KCQ...",
+       "Thank you page"
+      ]
+     }
+    ],
+    [
+     "Step three. Fire the purchase only when that stored click ID is there.",
+     {
+      "tag": "Fire",
+      "title": "Purchase with its source",
+      "type": "table",
+      "head": [
+       "Purchase",
+       "Source"
+      ],
+      "rows": [
+       [
+        "Before",
+        "Direct"
+       ],
+       [
+        "After",
+        "Google Ads"
+       ]
+      ],
+      "good": "Google Ads"
+     }
+    ]
+   ],
+   "lesson": [
+    "Now every sale is credited to the ad and keyword that earned it.",
+    "earned it"
+   ],
+   "cta": "Does your checkout ever send customers to a different domain to pay? Tell me in the comments. I'm Sahid. Follow for more tracking fixes.",
+   "cta_big": "Do you pay on another domain?"
+  }
+ ]
+}

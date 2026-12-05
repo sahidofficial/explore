@@ -1,0 +1,233 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Sahid tracking short</title>
+<style>
+:root{--bg:#F5F2EC;--ink:#14161C;--sub:#7C7F88;--card:#FFFFFF;--line:#E4E0D8;--navy:#1B2A4A;--hl:rgba(27,42,74,.14);--red:#B4432F}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:#d9d6cf;overflow:hidden;width:1080px;height:1920px}
+body{font-family:Inter,sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased}
+#stage{position:absolute;left:0;top:0;width:1080px;height:1920px;background:var(--bg);overflow:hidden}
+.layer{position:absolute;inset:0;opacity:0;display:none}
+.abs{position:absolute}
+.card{background:var(--card);border:2px solid var(--line);border-radius:26px;box-shadow:0 18px 40px rgba(20,22,28,.06)}
+.lbl{font-size:30px;color:var(--sub);font-weight:500}
+.big{font-weight:700;letter-spacing:-.02em}
+.mono{font-family:"DejaVu Sans Mono",monospace}
+.tag{display:inline-block;font-size:28px;font-weight:600;color:var(--navy);background:var(--hl);padding:10px 22px;border-radius:999px}
+.hl{background:linear-gradient(transparent 58%, rgba(27,42,74,.18) 58%);}
+#cap{position:absolute;left:90px;width:900px;top:1000px;text-align:center;font-size:50px;line-height:1.22;font-weight:700;color:var(--ink);opacity:0}
+#cap span{background:#fff;box-decoration-break:clone;-webkit-box-decoration-break:clone;padding:6px 18px;border-radius:14px;box-shadow:0 0 0 2px var(--line)}
+#tracker{position:absolute;left:65px;width:950px;top:290px;height:66px;display:flex;gap:12px;justify-content:center}
+.tp{flex:1;max-width:300px;height:62px;border-radius:999px;background:#fff;border:2px solid var(--line);display:flex;align-items:center;justify-content:center;gap:10px;font-size:25px;font-weight:600;white-space:nowrap;overflow:hidden;padding:0 12px}
+.tn{width:32px;height:32px;flex:none;border-radius:50%;border:2px solid var(--sub);display:inline-flex;align-items:center;justify-content:center;font-size:18px;color:var(--sub)}
+#foot{position:absolute;left:0;width:1080px;top:1270px;display:flex;align-items:center;justify-content:center;gap:22px}
+#foot img{width:92px;height:92px;border-radius:50%;object-fit:cover;border:4px solid #fff;box-shadow:0 8px 20px rgba(20,22,28,.1)}
+#bar{position:absolute;left:90px;width:900px;top:1410px;height:8px;border-radius:4px;background:#E4E0D8;overflow:hidden}
+#barf{height:100%;width:0;background:var(--navy)}
+</style></head><body>
+<div id="stage">
+  <div id="layers"></div>
+  <div id="tracker"></div>
+  <div id="cap"><span id="capt"></span></div>
+  <div id="foot"><img id="fimg"><div><div style="font-size:36px;font-weight:700">Sahid</div><div class="lbl" style="font-size:26px">Web Analytics &amp; Tracking Expert</div></div></div>
+  <div id="bar"><div id="barf"></div></div>
+</div>
+<script>
+const DATA = /*DATA*/null;
+const PHOTO = DATA.photo;
+const $ = id => document.getElementById(id);
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const ease = x => (x = clamp(x), x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
+const lerp = (a, b, k) => a + (b - a) * k;
+const seg = (t, a, b) => clamp((t - a) / (b - a));
+function spring(t, w = 14, z = 0.8) { if (t <= 0) return 0; const wd = w * Math.sqrt(1 - z * z); return 1 - Math.exp(-z * w * t) * (Math.cos(wd * t) + (z * w / wd) * Math.sin(wd * t)); }
+const pop = (t, a, w = 13, z = 0.8) => spring(t - a, w, z);
+function show(el, k, dy = 30, sc = 0.96) { el.style.opacity = clamp(k); el.style.transform = `translateY(${(1 - k) * dy}px) scale(${lerp(sc, 1, clamp(k))})`; }
+function win(el, t, a, b, f = 0.4) { const k = Math.min(seg(t, a - f, a), 1 - seg(t, b - f, b)); el.style.opacity = clamp(k); el.style.filter = k < 1 ? `blur(${(1 - k) * 8}px)` : 'none'; el.style.display = k <= 0 ? 'none' : 'block'; return k > 0; }
+const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
+
+// ---------- timing
+const SEC = DATA.sections; const N = SEC.length; const GAP = 0.45;
+const S = []; { let t = 0.35; SEC.forEach((s, i) => { S.push(t); t += s.dur + (i === N - 2 ? 0.6 : GAP); }); }
+const END = S[N - 1] + SEC[N - 1].dur + 2.4;
+window.VIDEO = { w: 1080, h: 1920, duration: +END.toFixed(2), starts: S };
+const W = (i, phrase, lead = 0.15) => { const tx = SEC[i].text; const k = tx.indexOf(phrase); return S[i] + SEC[i].dur * (Math.max(0, k) / tx.length) - lead; };
+const nSteps = DATA.steps.length; const iStep0 = 3, iLesson = 3 + nSteps, iCta = iLesson + 1;
+const secEnd = i => (i + 1 < N ? S[i + 1] : END + 1);
+
+// ---------- icons
+const CHECK = (c, s = 30) => `<svg width="${s}" height="${s}" viewBox="0 0 22 22" style="flex:none"><circle cx="11" cy="11" r="11" fill="${c}"/><path d="M6 11.5 L9.5 15 L16 8" stroke="#fff" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+const XMARK = (s = 30) => `<svg width="${s}" height="${s}" viewBox="0 0 22 22" style="flex:none"><circle cx="11" cy="11" r="11" fill="#B4432F"/><path d="M7.5 7.5 L14.5 14.5 M14.5 7.5 L7.5 14.5" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></svg>`;
+const ICON = {
+  person: c => `<svg width="64" height="64" viewBox="0 0 52 52"><circle cx="26" cy="19" r="9" fill="${c}"/><path d="M10 44 Q12 30 26 30 Q40 30 42 44Z" fill="${c}"/></svg>`,
+  cursor: c => `<svg width="54" height="60" viewBox="0 0 34 44"><path d="M3 2 L3 34 L11 26 L17 40 L23 37 L17 24 L28 24 Z" fill="${c}"/></svg>`,
+  site: c => `<svg width="66" height="56" viewBox="0 0 66 56"><rect x="3" y="3" width="60" height="50" rx="8" fill="none" stroke="${c}" stroke-width="4"/><path d="M3 17 H63" stroke="${c}" stroke-width="4"/><circle cx="11" cy="10" r="2.5" fill="${c}"/><circle cx="19" cy="10" r="2.5" fill="${c}"/><rect x="12" y="25" width="26" height="6" rx="3" fill="${c}"/><rect x="12" y="36" width="40" height="6" rx="3" fill="${c}" opacity=".6"/></svg>`,
+};
+const ARROW = `<svg width="40" height="34" viewBox="0 0 40 34"><path d="M20 2 V28 M8 18 L20 30 L32 18" stroke="#1B2A4A" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+
+// ---------- build scenes
+const layers = $('layers');
+function L(i) { const d = document.createElement('div'); d.className = 'layer'; d.id = 'L' + i; layers.appendChild(d); return d; }
+function el(parent, html, css = '', cls = '') { const d = document.createElement('div'); if (cls) d.className = cls; d.style.cssText = 'position:absolute;' + css; d.innerHTML = html; parent.appendChild(d); return d; }
+
+// visual components: return {els, anim(t, i)} placed inside box (x, y, w, h)
+function buildVisual(parent, v, x, y, w, h, secIdx) {
+  const V = { els: [], anim: () => {} };
+  if (v.type === 'grid') {
+    const n = v.n, gap = 18, avail = h - 70 - (v.note ? 120 : 70); let cols = 3, cell = 0;
+    for (const c of [3, 4, 5, 6]) { const r = Math.ceil(n / c); const cs = Math.min(150, (w - (c - 1) * gap) / c, (avail - (r - 1) * gap) / r); if (cs > cell + 2) { cell = cs; cols = c; } }
+    cell = Math.floor(cell); const rows = Math.ceil(n / cols);
+    const gw = cols * cell + (cols - 1) * gap, gx = x + (w - gw) / 2, gy = y + 70;
+    const lab = el(parent, esc(v.label), `left:${x}px;top:${y}px;width:${w}px;text-align:center`, 'lbl'); V.els.push(lab);
+    const items = []; for (let i = 0; i < n; i++) { const c = el(parent, '', `left:${gx + (i % cols) * (cell + gap)}px;top:${gy + Math.floor(i / cols) * (cell + gap)}px;width:${cell}px;height:${cell}px;border-radius:50%;background:#fff;border:3px solid #E4E0D8;display:flex;align-items:center;justify-content:center`); items.push(c); }
+    const hl = el(parent, '', `left:${x}px;top:${gy + rows * (cell + gap) + 10}px;width:${w}px;text-align:center;font-size:36px;font-weight:700;color:${v.bad ? 'var(--red)' : 'var(--navy)'}`);
+    hl.innerHTML = esc(v.hi_label || ''); const note = v.note ? el(parent, esc(v.note), `left:${x}px;top:${gy + rows * (cell + gap) + 64}px;width:${w}px;text-align:center;font-size:24px`, 'lbl') : null;
+    V.anim = (t) => { const a0 = S[secIdx] + 0.15; const ah = W(secIdx, v.after_phrase || ''); show(lab, pop(t, a0));
+      items.forEach((c, i) => { const isH = v.hi.includes(i); const k = seg(t, ah, ah + 0.5); show(c, pop(t, a0 + 0.1 + i * 0.05, 14), 16, 0.8);
+        const col = isH && k > 0 ? (v.bad ? '#B4432F' : '#FFFFFF') : '#C9C4BA';
+        c.style.background = isH && k > 0 && !v.bad ? `rgba(27,42,74,${k})` : '#fff';
+        c.style.borderColor = isH && k > 0 ? (v.bad ? '#B4432F' : '#1B2A4A') : '#E4E0D8';
+        c.innerHTML = (ICON[v.icon] || ICON.person)(isH && k > 0.5 ? (v.bad ? '#B4432F' : '#FFFFFF') : '#C9C4BA');
+        if (!isH && k > 0 && !v.bad && v.hi.length < n) c.style.opacity = clamp(1 - 0.55 * k) * c.style.opacity; });
+      show(hl, pop(t, ah + 0.3)); if (note) show(note, pop(t, ah + 0.5)); };
+  }
+  if (v.type === 'xlist' || v.type === 'list') {
+    const good = v.type === 'list' || v.good; const top0 = v.title ? y + 60 : y;
+    const tt = v.title ? el(parent, esc(v.title), `left:${x}px;top:${y}px;width:${w}px`, 'lbl') : null;
+    const rowH = Math.min(110, (h - (top0 - y)) / v.items.length - 18);
+    const rows = v.items.map((it, i) => el(parent, (good ? CHECK('#1B2A4A', 40) : XMARK(40)) + `<span>${esc(it)}</span>`, `left:${x}px;top:${top0 + i * (rowH + 18)}px;width:${w}px;height:${rowH}px;display:flex;align-items:center;gap:24px;padding:0 34px;font-size:40px;font-weight:600;background:#fff;border-radius:22px;border:2px solid ${good ? '#E4E0D8' : 'rgba(180,67,47,.35)'}`));
+    V.anim = t => { const a = S[secIdx], d = SEC[secIdx].dur; if (tt) show(tt, pop(t, a + 0.1));
+      rows.forEach((r, i) => show(r, pop(t, a + 0.3 + i * Math.min(1.1, (d * 0.7) / rows.length), 14), 24)); };
+  }
+  if (v.type === 'chips') {
+    const tt = v.label ? el(parent, esc(v.label), `left:${x}px;top:${y}px;width:${w}px;text-align:center`, 'lbl') : null;
+    const wrap = el(parent, '', `left:${x}px;top:${y + (v.label ? 70 : 10)}px;width:${w}px;display:flex;flex-wrap:wrap;gap:22px;justify-content:center`);
+    const chips = v.items.map(it => { const c = document.createElement('div'); c.className = 'mono'; c.style.cssText = 'font-size:38px;padding:18px 30px;border-radius:18px;background:#fff;border:2.5px solid #1B2A4A;color:#1B2A4A;white-space:nowrap'; c.textContent = it; wrap.appendChild(c); return c; });
+    V.anim = t => { const a = S[secIdx], d = SEC[secIdx].dur; if (tt) show(tt, pop(t, a + 0.1)); chips.forEach((c, i) => show(c, pop(t, a + 0.3 + i * Math.min(0.9, d * 0.7 / chips.length), 14), 20, 0.85)); };
+  }
+  if (v.type === 'compare') {
+    const cw = (w - 40) / 2, ch = Math.min(300, h - 120);
+    const mk = (side, i) => { const [label, st] = side; const icon = st === 'good' ? CHECK('#1B2A4A', 56) : st === 'bad' ? XMARK(56) : ''; return el(parent, `${icon}<div class="big" style="font-size:46px;margin-top:18px">${esc(label)}</div>`, `left:${x + i * (cw + 40)}px;top:${y + 30}px;width:${cw}px;height:${ch}px;display:flex;flex-direction:column;align-items:center;justify-content:center;border-color:${st === 'bad' ? 'rgba(180,67,47,.45)' : (st === 'good' ? '#1B2A4A' : '#E4E0D8')}`, 'card'); };
+    const A = mk(v.left, 0), B = mk(v.right, 1);
+    const J = v.join ? el(parent, esc(v.join), `left:${x}px;top:${y + ch + 70}px;width:${w}px;text-align:center;font-size:44px;font-weight:700;color:var(--navy)`) : null;
+    V.anim = t => { const a = S[secIdx]; const b = W(secIdx, v.after_phrase || '') ; show(A, pop(t, a + 0.2)); show(B, pop(t, Math.max(a + 0.6, b))); if (J) show(J, pop(t, Math.max(a + 1.0, b + 0.5))); };
+  }
+  if (v.type === 'card') {
+    const ch = Math.min(h, 96 + v.lines.length * 62 + (v.buttons.length ? 116 : 10));
+    let inner = `<div style="font-size:28px;font-weight:600;color:var(--sub);padding:28px 36px 0">${esc(v.card_title)}</div><div style="padding:14px 36px 0">`;
+    v.lines.forEach(l => inner += `<div class="ln big" style="font-size:48px;line-height:1.3">${esc(l)}</div>`); inner += '</div>';
+    if (v.buttons.length) { inner += '<div style="display:flex;gap:20px;padding:26px 36px 0">'; v.buttons.forEach((b, i) => inner += `<div class="btn" style="font-size:34px;font-weight:600;padding:18px 40px;border-radius:16px;${i === 0 ? 'background:#1B2A4A;color:#fff' : 'border:2.5px solid #1B2A4A;color:#1B2A4A'}">${esc(b)}</div>`); inner += '</div>'; }
+    const C = el(parent, inner, `left:${x}px;top:${y + 10}px;width:${w}px;height:${ch}px`, 'card');
+    const lines = [...C.querySelectorAll('.ln')], btns = [...C.querySelectorAll('.btn')];
+    V.anim = t => { const a = S[secIdx], d = SEC[secIdx].dur; show(C, pop(t, a + 0.15), 40); lines.forEach((l, i) => show(l, pop(t, a + 0.5 + i * Math.min(0.9, d * 0.5 / lines.length)), 14)); btns.forEach((b, i) => show(b, pop(t, a + 0.9 + lines.length * 0.4 + i * 0.25), 10)); };
+  }
+  if (v.type === 'flow') {
+    const n = v.nodes.length, ah = n > 3 ? 34 : 44, nh = Math.min(96, (h - (n - 1) * ah) / n);
+    const nodes = v.nodes.map((nd, i) => el(parent, `<span class="${/[=_]/.test(nd) ? 'mono' : ''}">${esc(nd)}</span>`, `left:${x + 60}px;top:${y + i * (nh + ah)}px;width:${w - 120}px;height:${nh}px;display:flex;align-items:center;justify-content:center;font-size:${n > 3 ? 36 : 40}px;font-weight:600;border-radius:22px;background:${i === n - 1 ? '#1B2A4A' : '#fff'};color:${i === n - 1 ? '#fff' : '#14161C'};border:2.5px solid ${i === n - 1 ? '#1B2A4A' : '#E4E0D8'}`));
+    const arrows = []; for (let i = 0; i < n - 1; i++) arrows.push(el(parent, ARROW, `left:${x + w / 2 - 20}px;top:${y + i * (nh + ah) + nh + (ah - 34) / 2}px`));
+    const dot = el(parent, '', `left:0;top:0;width:28px;height:28px;border-radius:50%;background:#1B2A4A;box-shadow:0 0 0 8px rgba(27,42,74,.15)`);
+    V.anim = t => { const a = S[secIdx], d = SEC[secIdx].dur; const st = d * 0.75 / n;
+      nodes.forEach((nd, i) => show(nd, pop(t, a + 0.2 + i * st), 20)); arrows.forEach((ar, i) => { ar.style.opacity = seg(t, a + 0.2 + i * st + 0.3, a + 0.2 + i * st + 0.6); });
+      const p = seg(t, a + 0.4, a + 0.4 + (n - 1) * st); const yy = y + p * (n - 1) * (nh + ah) + nh / 2; dot.style.left = (x + 60 + 24) + 'px'; dot.style.top = (yy - 14) + 'px'; dot.style.opacity = t > a + 0.4 && p < 1 ? 1 : 0; };
+  }
+  if (v.type === 'table') {
+    const rh = Math.min(84, (h - 70) / (v.rows.length + 1));
+    const T = el(parent, '', `left:${x}px;top:${y}px;width:${w}px;height:${rh * (v.rows.length + 1) + 8}px;overflow:hidden;padding:0`, 'card');
+    const head = el(T, v.head.map((hh, j) => `<div style="flex:${j ? 1 : 1.25};font-weight:600;color:var(--sub)">${esc(hh)}</div>`).join(''), `left:0;top:0;width:100%;height:${rh}px;display:flex;align-items:center;padding:0 34px;font-size:30px;background:#F8F6F1;border-bottom:2px solid #E4E0D8`);
+    const rows = v.rows.map((r, i) => { const ok = r[1] === v.good; return el(T, `<div class="${/_/.test(r[0]) ? 'mono' : ''}" style="flex:1.25;font-size:${/_/.test(r[0]) ? 30 : 36}px">${esc(r[0])}</div><div class="st" style="flex:1;display:flex;align-items:center;gap:14px;font-size:34px;font-weight:700;color:${ok ? '#1B2A4A' : '#B4432F'}">${ok ? CHECK('#1B2A4A', 34) : XMARK(34)}<span>${esc(r[1])}</span></div>`, `left:0;top:${rh * (i + 1)}px;width:100%;height:${rh}px;display:flex;align-items:center;padding:0 34px;border-bottom:2px solid #F0EDE6`); });
+    V.anim = t => { const a = S[secIdx], d = SEC[secIdx].dur; show(T, pop(t, a + 0.15), 30); rows.forEach((r, i) => { const st = r.querySelector('.st'); const k = pop(t, a + 0.6 + i * Math.min(0.9, d * 0.6 / rows.length), 15); st.style.opacity = clamp(k); st.style.transform = `scale(${lerp(0.7, 1, clamp(k))})`; }); };
+  }
+  if (v.type === 'toggle') {
+    const C = el(parent, `<div class="big" style="font-size:46px">${esc(v.label)}</div><div style="display:flex;align-items:center;gap:26px;margin-top:40px"><div id="tg${secIdx}" style="width:150px;height:80px;border-radius:40px;background:#d6d3cc;position:relative"><div id="tk${secIdx}" style="position:absolute;top:8px;left:8px;width:64px;height:64px;border-radius:50%;background:#fff;box-shadow:0 4px 10px rgba(0,0,0,.15)"></div></div><div id="ts${secIdx}" style="font-size:44px;font-weight:700;color:var(--sub)">Off</div></div>`, `left:${x}px;top:${y + 20}px;width:${w}px;height:${Math.min(h, 330)}px;padding:50px 56px`, 'card');
+    V.anim = t => { const a = S[secIdx]; show(C, pop(t, a + 0.15), 30); const on = W(secIdx, v.on_phrase || ''); const k = ease(seg(t, on, on + 0.35));
+      $('tg' + secIdx).style.background = k > 0.5 ? '#1B2A4A' : '#d6d3cc'; $('tk' + secIdx).style.left = lerp(8, 78, k) + 'px';
+      $('ts' + secIdx).textContent = k > 0.5 ? 'On' : 'Off'; $('ts' + secIdx).style.color = k > 0.5 ? '#1B2A4A' : '#7C7F88'; };
+  }
+  return V;
+}
+
+const SCENES = [];
+// 0 hook
+{ const l = L(0); const v = DATA.hook_visual;
+  const tag = el(l, (DATA.hook_tag || 'A real project'), 'left:90px;top:330px', 'tag');
+  const tx = el(l, esc(DATA.hook_text), 'left:90px;top:410px;width:900px;font-size:64px;line-height:1.15', 'big');
+  const vis = buildVisual(l, v, 90, 740, 900, 470, 0);
+  SCENES.push({ i: 0, l, anim: t => { show(tag, 1); show(tx, 1); vis.anim(t); } }); }
+// 1 problem
+{ const l = L(1); const vis = buildVisual(l, DATA.problem_visual, 90, 400, 900, 540, 1); SCENES.push({ i: 1, l, anim: t => vis.anim(t) }); }
+// 2 intro
+{ const l = L(2);
+  const ph = el(l, `<img src="${PHOTO}" style="width:100%;height:100%;object-fit:cover">`, 'left:375px;top:420px;width:330px;height:330px;border-radius:50%;overflow:hidden;border:8px solid #fff;box-shadow:0 20px 50px rgba(20,22,28,.12)');
+  const nm = el(l, 'Sahid', 'left:0;width:1080px;text-align:center;top:780px;font-size:76px', 'big');
+  const ti = el(l, 'Web Analytics &amp; Tracking Expert', 'left:0;width:1080px;text-align:center;top:878px;font-size:34px', 'lbl');
+  SCENES.push({ i: 2, l, anim: t => { show(ph, pop(t, S[2] - 0.1, 11, 0.75), 40, 0.85); show(nm, pop(t, S[2] + 0.2)); show(ti, pop(t, S[2] + 0.4)); } }); }
+// steps
+DATA.steps.forEach((st, j) => { const i = iStep0 + j; const l = L(i);
+  const tg = el(l, esc(DATA.step_word) + ' ' + (j + 1), 'left:90px;top:400px', 'tag');
+  const tt = el(l, esc(st.title), 'left:90px;top:470px;width:900px;font-size:62px;line-height:1.12', 'big');
+  l.style.display = 'block'; const titleH = tt.offsetHeight; l.style.display = 'none';
+  const vis = buildVisual(l, st, 90, 470 + titleH + 36, 900, 945 - (470 + titleH + 36), i);
+  SCENES.push({ i, l, anim: t => { show(tg, pop(t, S[i] + 0.0)); show(tt, pop(t, S[i] + 0.1)); vis.anim(t); } }); });
+// lesson
+{ const i = iLesson, l = L(i); const [txt, hw] = DATA.lesson; const k = txt.indexOf(hw);
+  const html = k >= 0 ? esc(txt.slice(0, k)) + `<span class="hl" id="lhw">${esc(hw)}</span>` + esc(txt.slice(k + hw.length)) : esc(txt);
+  const lab = el(l, 'The lesson', 'left:90px;top:420px', 'tag');
+  const tx = el(l, html, `left:90px;top:500px;width:900px;font-size:${txt.length > 80 ? 60 : 72}px;line-height:1.18`, 'big');
+  SCENES.push({ i, l, anim: t => { show(lab, pop(t, S[i] - 0.1)); show(tx, pop(t, S[i] + 0.05), 30); const h = $('lhw'); if (h) { const a = W(i, hw); const kk = ease(seg(t, a, a + 0.6)); h.style.backgroundSize = '100% 100%'; h.style.background = `linear-gradient(transparent 58%, rgba(27,42,74,${0.22 * kk}) 58%)`; } } }); }
+// cta
+{ const i = iCta, l = L(i);
+  const ph = el(l, `<img src="${PHOTO}" style="width:100%;height:100%;object-fit:cover">`, 'left:420px;top:360px;width:240px;height:240px;border-radius:50%;overflow:hidden;border:7px solid #fff;box-shadow:0 20px 50px rgba(20,22,28,.12)');
+  const q = el(l, esc(DATA.cta_big), 'left:90px;width:900px;text-align:center;top:650px;font-size:64px;line-height:1.14', 'big');
+  const b1 = el(l, 'Tell me in the comments', 'left:0;width:1080px;top:900px;display:flex;justify-content:center');
+  b1.innerHTML = '<div style="font-size:40px;font-weight:600;color:#fff;background:#1B2A4A;padding:22px 44px;border-radius:20px">Tell me in the comments</div>';
+  const b2 = el(l, '<div style="font-size:34px;font-weight:600;color:#1B2A4A;border:2.5px solid #1B2A4A;padding:16px 36px;border-radius:18px">' + esc(DATA.cta_follow) + '</div>', 'left:0;width:1080px;top:1030px;display:flex;justify-content:center');
+  SCENES.push({ i, l, anim: t => { show(ph, pop(t, S[i]), 30, 0.85); show(q, pop(t, S[i] + 0.25)); show(b1, pop(t, W(i, 'Tell me'), 13, 0.7), 16); show(b2, pop(t, W(i, DATA.cta_follow_phrase)), 16); } }); }
+
+// tracker
+const tracker = $('tracker'); const tEls = DATA.steps.map((st, j) => { const d = document.createElement('div'); d.className = 'tp'; d.innerHTML = `<span class="tn">${j + 1}</span><span>${esc(nSteps > 3 ? '' : st.tag)}</span>`; if (nSteps > 3) d.style.maxWidth = '120px'; tracker.appendChild(d); return d; });
+const TA = S[2] + 0.2, TB = S[iLesson] - 0.2;
+
+function splitCap(se, max = 46) {
+  if (se.length <= max) return [se];
+  const m = Math.ceil(se.length / max), target = se.length / m; const out = []; let rest = se;
+  for (let c = 1; c < m; c++) { const words = rest.split(' '); let best = -1, bestScore = 1e9, pos = 0;
+    for (let i = 0; i < words.length - 1; i++) { pos += words[i].length + 1; const d = Math.abs(pos - target) - (/,$/.test(words[i]) ? 10 : 0); if (pos <= max + 4 && d < bestScore) { bestScore = d; best = i; } }
+    if (best < 0) break; const head = words.slice(0, best + 1).join(' '); out.push(head); rest = words.slice(best + 1).join(' '); }
+  out.push(rest); return out; }
+// captions: chunk sentences (max ~58 chars), hidden in hook, lesson, cta
+const CAPS = []; SEC.forEach((s, i) => { if (i === 0 || i >= iLesson) return; const tx = s.text; const sents = tx.match(/[^.!?]+[.!?]+/g) || [tx]; let pos = 0;
+  sents.forEach(se => { const chunks = splitCap(se.trim());
+    const start = tx.indexOf(se, pos); let p = start; chunks.forEach(c => { const a = S[i] + s.dur * p / tx.length; p += c.length + 1; const b = S[i] + s.dur * Math.min(p, tx.length) / tx.length; CAPS.push([a, b, c]); }); pos = start + se.length; }); });
+
+$('fimg').src = PHOTO;
+
+window.seek = function (t) {
+  SCENES.forEach(sc => { const a = sc.i === 0 ? -1 : S[sc.i]; const b = secEnd(sc.i); if (win(sc.l, t, a, b - 0.05)) sc.anim(t); });
+  // tracker
+  const tk = Math.min(seg(t, TA - 0.2, TA + 0.4), 1 - seg(t, TB - 0.4, TB)); tracker.style.opacity = tk; tracker.style.transform = `translateY(${(1 - tk) * -20}px)`;
+  tEls.forEach((d, j) => { const i = iStep0 + j; const k = pop(t, TA + j * 0.15, 14); d.style.opacity = clamp(k);
+    const active = t >= S[i] - 0.3 && t < secEnd(i) - 0.5, done = t >= secEnd(i) - 0.5;
+    d.style.borderColor = active ? '#1B2A4A' : '#E4E0D8'; d.style.boxShadow = active ? '0 0 0 5px rgba(27,42,74,.12)' : 'none';
+    const tn = d.querySelector('.tn'); if (done) { tn.innerHTML = CHECK('#1B2A4A', 32); tn.style.border = 'none'; } else { tn.textContent = j + 1; tn.style.border = '2px solid ' + (active ? '#1B2A4A' : '#7C7F88'); tn.style.color = active ? '#1B2A4A' : '#7C7F88'; } });
+  // captions
+  const c = CAPS.find(([a, b]) => t >= a - 0.05 && t < b + 0.2); const cap = $('cap');
+  if (c) { $('capt').textContent = c[2]; cap.style.opacity = 1; } else cap.style.opacity = 0;
+  // footer: hide during intro and cta (photo already big)
+  const fo = 1 - Math.max(Math.min(seg(t, S[2] - 0.4, S[2]), 1 - seg(t, S[3] - 0.4, S[3])), seg(t, S[iCta] - 0.4, S[iCta]));
+  $('foot').style.opacity = clamp(fo);
+  $('barf').style.width = (100 * clamp(t / END)) + '%';
+};
+
+// music bed + chimes, rendered offline by the renderer
+window.buildAudio = function (ctx) {
+  const out = ctx.createGain(); out.gain.value = 0.9; out.connect(ctx.destination);
+  const dur = END; const beat = 60 / 92;
+  const chords = [[220, 277.18, 329.63], [196, 246.94, 293.66], [174.61, 220, 261.63], [196, 246.94, 329.63]];
+  for (let bar = 0, t = 0; t < dur; bar++, t += beat * 4) { const ch = chords[bar % 4];
+    ch.forEach(f => [1, 2].forEach(m => { const o = ctx.createOscillator(); o.type = m === 1 ? 'sine' : 'triangle'; o.frequency.value = f; const g = ctx.createGain(); const amp = m === 1 ? 0.018 : 0.006; const fe = Math.min(1, Math.max(0, (dur - t) / 3));
+      g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(amp * fe, t + 1.2); g.gain.linearRampToValueAtTime(0, t + beat * 4 + 0.3); o.connect(g); g.connect(out); o.start(t); o.stop(t + beat * 4 + 0.4); }));
+    for (let b = 0; b < 4; b++) { const tb = t + b * beat; if (tb > dur - 1) break; const o = ctx.createOscillator(); o.type = 'sine'; o.frequency.value = ch[b % 3] * 2; const g = ctx.createGain(); g.gain.setValueAtTime(0.0001, tb); g.gain.exponentialRampToValueAtTime(0.012, tb + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, tb + 0.6); o.connect(g); g.connect(out); o.start(tb); o.stop(tb + 0.7); } }
+  DATA.steps.forEach((s, j) => { const tc = secEnd(iStep0 + j) - 0.5; [880, 1318.5].forEach((f, i) => { const o = ctx.createOscillator(); o.type = 'sine'; o.frequency.value = f; const g = ctx.createGain(); const ts = tc + i * 0.08; g.gain.setValueAtTime(0.0001, ts); g.gain.exponentialRampToValueAtTime(0.035, ts + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, ts + 0.5); o.connect(g); g.connect(out); o.start(ts); o.stop(ts + 0.6); }); });
+};
+seek(0);
+</script>
+</body></html>
